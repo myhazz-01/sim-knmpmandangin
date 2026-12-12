@@ -12,7 +12,10 @@ export function setSessionToken(token: string) {
 
 const WRITE_ACTIONS = new Set([
   'auth.requestAccess','users.approve','users.update','records.save','records.delete',
-  'content.save','partners.submit','partners.update'
+  'content.save','partners.submit','partners.update','media.upload',
+  'catalog.save','catalog.delete','gallery.save','gallery.delete',
+  'articles.save','articles.delete','categories.save','categories.delete',
+  'invoices.save','invoices.setStatus','invoices.delete'
 ]);
 
 export async function api<T = any>(
@@ -30,7 +33,8 @@ export async function api<T = any>(
   let lastError: unknown;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), isWrite ? 90000 : 25000);
+    const longRunning = action === 'media.upload';
+    const timeout = window.setTimeout(() => controller.abort(), longRunning ? 120000 : isWrite ? 90000 : 25000);
     try {
       const response = await fetch(API_URL, {
         method: 'POST',
